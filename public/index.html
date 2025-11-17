@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Citas - Estética Facial</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            padding: 15px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+        }
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+            border-bottom: 4px solid #f5576c;
+            padding-bottom: 20px;
+        }
+        header h1 {
+            color: #333;
+            font-size: 2.2em;
+            margin-bottom: 5px;
+        }
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.6em; }
+        }
+        header p {
+            color: #666;
+            font-size: 1em;
+        }
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        @media (max-width: 900px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+        .form-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 5px solid #f5576c;
+        }
+        .form-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        label {
+            display: block;
+            color: #333;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.95em;
+            transition: all 0.3s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #f5576c;
+            box-shadow: 0 0 8px rgba(245, 87, 108, 0.2);
+        }
+        .form-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 22px;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 0.95em;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            flex: 1;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(245, 87, 108, 0.3);
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            flex: 1;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 0.8em;
+        }
+        .calendar-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 5px solid #f093fb;
+        }
+        .calendar-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .calendar-header button {
+            background: #f5576c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .calendar-header button:hover {
+            background: #d93750;
+        }
+        .current-month {
+            font-weight: 700;
+            color: #333;
+            font-size: 1.1em;
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .day-header {
+            text-align: center;
+            font-weight: 600;
+            color: #666;
+            padding: 10px;
+            font-size: 0.85em;
+        }
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            color: #666;
+            background: white;
+        }
+        .calendar-day:hover {
+            border-color: #f5576c;
+            background: #fff5f7;
+        }
+        .calendar-day.selected {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-color: #f5576c;
+        }
+        .calendar-day.other-month {
+            color: #ccc;
+            cursor: default;
+        }
+        .available-hours {
+            background: white;
+            border: 2px solid #f5576c;
+            border-radius: 6px;
+            padding: 15px;
+        }
+        .available-hours h3 {
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 0.95em;
+        }
+        .hours-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+        .hour-btn {
+            padding: 10px;
+            background: #f8f9fa;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85em;
+            transition: all 0.3s;
+        }
+        .hour-btn:hover {
+            border-color: #f5576c;
+            background: #fff5f7;
+        }
+        .hour-btn.selected {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-color: #f5576c;
+        }
+        .list-section {
+            margin-top: 30px;
+        }
+        .list-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+        .citas-list {
+            display: grid;
+            gap: 15px;
+        }
+        .cita-card {
+            background: #f8f9fa;
+            border-left: 5px solid #f5576c;
+            border-radius: 8px;
+            padding: 18px;
+            transition: all 0.3s;
+        }
+        .cita-card:hover {
+            box-shadow: 0 8px 20px rgba(245, 87, 108, 0.15);
+            transform: translateY(-2px);
+        }
+        .cita-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+        .cita-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #333;
+        }
+        .cita-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            color: white;
+            background: #f5576c;
+        }
+        .cita-badge.completada {
+            background: #28a745;
+        }
+        .cita-info {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+        .cita-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .btn-edit, .btn-delete {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-edit {
+            background: #007bff;
+            color: white;
+        }
+        .btn-edit:hover {
+            background: #0056b3;
+        }
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+        .btn-delete:hover {
+            background: #c82333;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        .loading {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+        }
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .alert-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💅 Gestor de Citas - Estética Facial</h1>
+            <p>Sistema de reserva profesional para tratamientos faciales</p>
+        </header>
+
+        <div id="alert-container"></div>
+
+        <div class="content-wrapper">
+            <section class="form-section">
+                <h2>📝 Reservar Nueva Cita</h2>
+                <form id="form-cita">
+                    <div class="form-group">
+                        <label for="cliente-nombre">Nombre Completo *</label>
+                        <input type="text" id="cliente-nombre" placeholder="Juan Pérez" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cliente-telefono">Teléfono *</label>
+                        <input type="tel" id="cliente-telefono" placeholder="+56 9 1234 5678" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cliente-email">Correo Electrónico *</label>
+                        <input type="email" id="cliente-email" placeholder="correo@ejemplo.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tratamiento">Tratamiento *</label>
+                        <select id="tratamiento" required>
+                            <option value="">Seleccione un tratamiento</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notas">Notas Adicionales</label>
+                        <textarea id="notas" placeholder="Observaciones o preferencias..." rows="3"></textarea>
+                    </div>
+
+                    <div class="form-buttons">
+                        <button type="submit" class="btn btn-primary">Confirmar Reserva</button>
+                        <button type="reset" class="btn btn-secondary">Limpiar</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="calendar-section">
+                <h2>📅 Seleccionar Fecha y Hora</h2>
+                
+                <div class="calendar-header">
+                    <button id="prev-month">&larr;</button>
+                    <div class="current-month" id="current-month"></div>
+                    <button id="next-month">&rarr;</button>
+                </div>
+
+                <div class="calendar-grid" id="calendar"></div>
+
+                <div class="available-hours">
+                    <h3>Horarios Disponibles para <span id="selected-date">Seleccione una fecha</span></h3>
+                    <div class="hours-grid" id="hours-grid">
+                        <p class="loading">Seleccione una fecha para ver horarios</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <section class="list-section">
+            <h2>📋 Citas Reservadas</h2>
+            <div class="citas-list" id="citas-list">
+                <p class="loading">Cargando citas...</p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        let citaSeleccionada = {
+            fecha: null,
+            hora: null
+        };
+        let currentDate = new Date();
+
+        document.addEventListener('DOMContentLoaded', function() {
+            cargarTratamientos();
+            renderizarCalendario();
+            cargarCitas();
+            
+            document.getElementById('form-cita').addEventListener('submit', crearCita);
+            document.getElementById('prev-month').addEventListener('click', mesAnterior);
+            document.getElementById('next-month').addEventListener('click', mesSiguiente);
+        });
+
+        function cargarTratamientos() {
+            fetch('private/api.php?action=listar_tratamientos')
+                .then(r => r.json())
+                .then(tratamientos => {
+                    const select = document.getElementById('tratamiento');
+                    tratamientos.forEach(t => {
+                        const option = document.createElement('option');
+                        option.value = t.id;
+                        option.textContent = `${t.nombre} - \$${t.precio} (${t.duracion_minutos}min)`;
+                        select.appendChild(option);
+                    });
+                    
+                    select.addEventListener('change', () => {
+                        if (citaSeleccionada.fecha) {
+                            cargarHorariosDisponibles(citaSeleccionada.fecha, select.value);
+                        }
+                    });
+                });
+        }
+
+        function renderizarCalendario() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            const primerDia = new Date(year, month, 1);
+            const ultimoDia = new Date(year, month + 1, 0);
+            const diasAnterior = primerDia.getDay();
+            const diasMes = ultimoDia.getDate();
+
+            document.getElementById('current-month').textContent = currentDate.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+
+            let html = '';
+            const diasSemana = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+            
+            diasSemana.forEach(dia => {
+                html += `<div class="day-header">${dia}</div>`;
+            });
+
+            // Días del mes anterior
+            for (let i = diasAnterior - 1; i >= 0; i--) {
+                const fecha = new Date(year, month, -i);
+                html += `<div class="calendar-day other-month">${fecha.getDate()}</div>`;
+            }
+
+            // Días del mes actual
+            for (let i = 1; i <= diasMes; i++) {
+                const fecha = new Date(year, month, i);
+                const fechaStr = fecha.toISOString().split('T')[0];
+                const hoy = new Date().toISOString().split('T')[0];
+                const isToday = fechaStr === hoy;
+                const isPast = fecha < new Date() && !isToday;
+                
+                html += `<div class="calendar-day ${isToday ? 'selected' : ''}" 
+                        onclick="selectFecha('${fechaStr}')"
+                        style="${isPast ? 'cursor: not-allowed; opacity: 0.5;' : ''}">
+                        ${i}</div>`;
+            }
+
+            // Días del mes siguiente
+            const diasRestantes = 42 - (diasAnterior + diasMes);
+            for (let i = 1; i <= diasRestantes; i++) {
+                html += `<div class="calendar-day other-month">${i}</div>`;
+            }
+
+            document.getElementById('calendar').innerHTML = html;
+        }
+
+        function selectFecha(fechaStr) {
+            const fecha = new Date(fechaStr);
+            const hoy = new Date();
+            hoy.setHours(0, 0, 0, 0);
+            
+            if (fecha < hoy) return;
+
+            citaSeleccionada.fecha = fechaStr;
+            citaSeleccionada.hora = null;
+
+            document.querySelectorAll('.calendar-day').forEach(el => el.classList.remove('selected'));
+            event.target.classList.add('selected');
+
+            document.getElementById('selected-date').textContent = new Date(fechaStr).toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+            const tratamientoId = document.getElementById('tratamiento').value;
+            if (tratamientoId) {
+                cargarHorariosDisponibles(fechaStr, tratamientoId);
+            }
+        }
+
+        function cargarHorariosDisponibles(fecha, tratamientoId) {
+            fetch(`private/api.php?action=obtener_horarios_disponibles&fecha=${fecha}&tratamiento_id=${tratamientoId}`)
+                .then(r => r.json())
+                .then(horarios => {
+                    let html = '';
+                    if (horarios.length === 0) {
+                        html = '<p class="loading">No hay horarios disponibles para esta fecha</p>';
+                    } else {
+                        horarios.forEach(hora => {
+                            html += `<button type="button" class="hour-btn ${citaSeleccionada.hora === hora ? 'selected' : ''}" 
+                                    onclick="selectHora('${hora}')">${hora}</button>`;
+                        });
+                    }
+                    document.getElementById('hours-grid').innerHTML = html;
+                });
+        }
+
+        function selectHora(hora) {
+            citaSeleccionada.hora = hora;
+            document.querySelectorAll('.hour-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+        }
+
+        function crearCita(e) {
+            e.preventDefault();
+
+            if (!citaSeleccionada.fecha || !citaSeleccionada.hora) {
+                mostrarAlerta('Por favor seleccione fecha y hora', 'error');
+                return;
+            }
+
+            const datos = {
+                cliente_nombre: document.getElementById('cliente-nombre').value,
+                cliente_telefono: document.getElementById('cliente-telefono').value,
+                cliente_email: document.getElementById('cliente-email').value,
+                tratamiento_id: document.getElementById('tratamiento').value,
+                fecha_cita: citaSeleccionada.fecha,
+                hora_cita: citaSeleccionada.hora,
+                notas: document.getElementById('notas').value
+            };
+
+            fetch('private/api.php?action=crear_cita', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(datos)
+            })
+            .then(r => r.json())
+            .then(r => {
+                if (r.success) {
+                    mostrarAlerta('¡Cita reservada exitosamente!', 'success');
+                    document.getElementById('form-cita').reset();
+                    citaSeleccionada = { fecha: null, hora: null };
+                    cargarCitas();
+                    renderizarCalendario();
+                } else {
+                    mostrarAlerta(r.error || 'Error al crear la cita', 'error');
+                }
+            });
+        }
+
+        function cargarCitas() {
+            fetch('private/api.php?action=listar_citas')
+                .then(r => r.json())
+                .then(citas => {
+                    const lista = document.getElementById('citas-list');
+                    if (citas.length === 0) {
+                        lista.innerHTML = '<p class="empty-state">No hay citas reservadas</p>';
+                        return;
+                    }
+                    
+                    lista.innerHTML = citas.map(cita => `
+                        <div class="cita-card">
+                            <div class="cita-header">
+                                <div class="cita-title">${cita.tratamiento_nombre}</div>
+                                <span class="cita-badge ${cita.estado}">${cita.estado}</span>
+                            </div>
+                            <div class="cita-info"><strong>Cliente:</strong> ${cita.cliente_nombre}</div>
+                            <div class="cita-info"><strong>Teléfono:</strong> ${cita.cliente_telefono}</div>
+                            <div class="cita-info"><strong>Correo:</strong> ${cita.cliente_email}</div>
+                            <div class="cita-info"><strong>Fecha y Hora:</strong> ${new Date(cita.fecha_cita).toLocaleDateString('es-ES')} - ${cita.fecha_cita.split(' ')[1]}</div>
+                            <div class="cita-info"><strong>Precio:</strong> \$${cita.precio}</div>
+                            ${cita.notas ? `<div class="cita-info"><strong>Notas:</strong> ${cita.notas}</div>` : ''}
+                            <div class="cita-buttons">
+                                <button class="btn-delete" onclick="cancelarCita(${cita.id})">Cancelar</button>
+                            </div>
+                        </div>
+                    `).join('');
+                });
+        }
+
+        function cancelarCita(id) {
+            if (confirm('¿Está seguro de que desea cancelar esta cita?')) {
+                fetch('private/api.php?action=eliminar_cita', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({id})
+                })
+                .then(r => r.json())
+                .then(r => {
+                    if (r.success) {
+                        mostrarAlerta('Cita cancelada exitosamente', 'success');
+                        cargarCitas();
+                    }
+                });
+            }
+        }
+
+        function mesAnterior() {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderizarCalendario();
+        }
+
+        function mesSiguiente() {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderizarCalendario();
+        }
+
+        function mostrarAlerta(mensaje, tipo) {
+            const container = document.getElementById('alert-container');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${tipo}`;
+            alert.textContent = mensaje;
+            container.appendChild(alert);
+            
+            setTimeout(() => alert.remove(), 4000);
+        }
+    </script>
+</body>
+</html>
